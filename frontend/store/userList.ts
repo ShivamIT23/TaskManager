@@ -1,15 +1,23 @@
 import { create } from "zustand";
+import { apiFetch } from "@taskShivManager/lib/api";
 
-interface User {
+export interface OrgUser {
   _id: string;
   username: string;
+  fullName?: string;
+  email: string;
+  role: "owner" | "admin" | "manager" | "member" | "viewer";
+  jobTitle?: string;
+  avatarColor?: string;
+  isActive?: boolean;
+  lastLoginAt?: string | null;
 }
 
 interface UserListState {
-  users: User[];
+  users: OrgUser[];
   loading: boolean;
   error: string | null;
-  fetchUsers: (token: string) => Promise<void>;
+  fetchUsers: (token?: string) => Promise<void>;
 }
 
 export const useUserList = create<UserListState>((set) => ({
@@ -17,28 +25,14 @@ export const useUserList = create<UserListState>((set) => ({
   loading: false,
   error: null,
 
-  fetchUsers: async (token: string) => {
+  fetchUsers: async (token?: string) => {
     set({ loading: true, error: null });
-
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_SERVER}/api/auth/users`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!res.ok) {
-        throw new Error(`Failed to fetch users: ${res.statusText}`);
-      }
-
-      const data: User[] = await res.json();
+      const data = await apiFetch<OrgUser[]>("/api/auth/users", {}, token);
       set({ users: data, loading: false });
-    } catch (err: Error | unknown) {
+    } catch (err) {
       set({
-        error: err instanceof Error ? err.message : "Unknown error",
+        error: err instanceof Error ? err.message : "Failed to fetch team",
         loading: false,
       });
     }

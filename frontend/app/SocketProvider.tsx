@@ -2,22 +2,26 @@
 
 import { useEffect } from "react";
 import { useSocketStore } from "@taskShivManager/store/socketStore";
+import { useAuthStore } from "@taskShivManager/store/authStore";
 
 export const SocketProvider = () => {
-  const socket = useSocketStore((state) => state.socket);
-  const connect = useSocketStore((state) => state.connect);
-  const disconnect = useSocketStore((state) => state.disconnect);
+  const token = useAuthStore((s) => s.token);
+  const connect = useSocketStore((s) => s.connect);
+  const disconnect = useSocketStore((s) => s.disconnect);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token || socket) return;
-
-    connect(token);
+    const activeToken =
+      token || (typeof window !== "undefined" ? localStorage.getItem("token") : null);
+    if (!activeToken) {
+      disconnect();
+      return;
+    }
+    connect(activeToken);
 
     return () => {
       disconnect();
     };
-  }, []);
+  }, [token, connect, disconnect]);
 
-  return null; // Just for side effects
+  return null;
 };

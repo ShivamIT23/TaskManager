@@ -1,12 +1,10 @@
 "use client";
 
 import type React from "react";
-
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, ListTodo, Loader2 } from "lucide-react";
 import { Button } from "@taskShivManager/components/ui/button";
 import { Input } from "@taskShivManager/components/ui/input";
 import { Label } from "@taskShivManager/components/ui/label";
@@ -18,144 +16,162 @@ import {
   CardHeader,
   CardTitle,
 } from "@taskShivManager/components/ui/card";
+import { apiFetch } from "@taskShivManager/lib/api";
+import {
+  AuthUser,
+  Organization,
+  useAuthStore,
+} from "@taskShivManager/store/authStore";
 
 export default function LoginPage() {
   const router = useRouter();
+  const setSession = useAuthStore((s) => s.setSession);
+
   const [isLoading, setIsLoading] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     identifier: "",
     password: "",
+    orgSlug: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError("");
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_SERVER}/api/auth/login`,
-      {
+    try {
+      const data = await apiFetch<{
+        token: string;
+        user: AuthUser;
+        organization: Organization;
+        permissions: string[];
+      }>("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(formData),
-      }
-    );
+      });
 
-    const answer = await response.json();
-
-    if (response.ok) {
-      localStorage.setItem("token", answer.token);
+      setSession(data);
       router.push("/dashboard");
-      setIsLoading(false);
-    } else {
-      setIsError(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Invalid email/username or password"
+      );
+    } finally {
       setIsLoading(false);
     }
   };
 
-  const handleIdentifierChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsError(false);
-    setFormData((prev) => ({
-      ...prev,
-      identifier: e.target.value,
-    }));
-  };
-
-  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsError(false);
-    setFormData((prev) => ({
-      ...prev,
-      password: e.target.value,
-    }));
-  };
-
   return (
-    <div className="container flex h-screen w-screen flex-col items-center justify-center">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="absolute left-4 top-4 md:left-8 md:top-8">
-        <Button variant="ghost">
+        <Button variant="ghost" size="sm">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
+          Back to Home
         </Button>
       </Link>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Card className="w-[350px]">
-          <CardHeader>
-            <CardTitle>Login</CardTitle>
-            <CardDescription>
-              Enter your email/userName and password to access your account
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit}>
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email/UserName</Label>
-                  <Input
-                    id="email"
-                    value={formData.identifier}
-                    onChange={handleIdentifierChange}
-                    type="text"
-                    placeholder="name@example.com or johnCena"
-                    required
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="password">Password</Label>
-                    <Link
-                      href="#"
-                      className="text-sm text-muted-foreground hover:underline"
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <Input
-                    id="password"
-                    value={formData.password}
-                    onChange={handlePasswordChange}
-                    type="password"
-                    required
-                  />
-                </div>
-                {isError && (
-                  <div className="w-full text-center text-red-600 font-semibold opacity-80 text-sm">
-                    Email/UserName or Password is incorrect
-                  </div>
-                )}
-                <Button
-                  className="w-full"
-                  type="submit"
-                  disabled={isLoading || isError}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Please wait
-                    </>
-                  ) : (
-                    "Login"
-                  )}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-          <CardFooter className="flex flex-col text-[#78787c]">
-            <div className="mt-2 text-center text-sm text-muted-foreground">
-              Don&apos;t have an account?{" "}
-              <Link href="/signup" className="underline">
-                Sign up
-              </Link>
+      <Link href="/" className="mb-6 flex items-center gap-2 font-bold text-slate-900">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+          <ListTodo className="h-5 w-5" />
+        </span>
+        <span className="text-xl tracking-tight">TaskFlow</span>
+      </Link>
+
+      <Card className="w-full max-w-md border-slate-200 bg-white shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-xl">Sign in to your organization</CardTitle>
+          <CardDescription>
+            Enter your work email or username and password to access your workspace.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="identifier">Work Email or Username</Label>
+              <Input
+                id="identifier"
+                value={formData.identifier}
+                onChange={(e) => {
+                  setError("");
+                  setFormData((prev) => ({ ...prev, identifier: e.target.value }));
+                }}
+                type="text"
+                placeholder="you@company.com"
+                required
+              />
             </div>
-          </CardFooter>
-        </Card>
-      </motion.div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                value={formData.password}
+                onChange={(e) => {
+                  setError("");
+                  setFormData((prev) => ({ ...prev, password: e.target.value }));
+                }}
+                type="password"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="orgSlug" className="text-slate-600">
+                Organization Slug{" "}
+                <span className="text-xs font-normal text-slate-400">
+                  (optional — if username exists in multiple orgs)
+                </span>
+              </Label>
+              <Input
+                id="orgSlug"
+                value={formData.orgSlug}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, orgSlug: e.target.value }))
+                }
+                type="text"
+                placeholder="acme-corp"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                {error}
+              </div>
+            )}
+
+            <Button
+              className="w-full bg-slate-900 text-white hover:bg-slate-800"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                "Sign In"
+              )}
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="flex flex-col gap-2 text-center text-sm text-slate-600">
+          <p>
+            Need a new workspace?{" "}
+            <Link href="/signup" className="font-semibold text-blue-700 hover:underline">
+              Create Organization
+            </Link>
+          </p>
+          <p className="text-xs">
+            Have an invite code?{" "}
+            <Link href="/signup?mode=join" className="font-medium text-slate-800 underline">
+              Join an existing organization
+            </Link>
+          </p>
+        </CardFooter>
+      </Card>
     </div>
   );
 }

@@ -1,142 +1,180 @@
-"use server";
-import { useTaskStore } from "../store/taskStore";
+import { apiFetch } from "./api";
+import { NotificationItem, Task, useTaskStore } from "../store/taskStore";
 
-export const fetchGivenTasks = async (token: string) => {
-  try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_SERVER}/api/tasks/assigned-to-me`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`, // ✅ Add this line
-        },
-      }
-    );
-    console.log(res);
+export async function fetchOrgTasks(params?: {
+  scope?: string;
+  status?: string;
+  priority?: string;
+  assignedTo?: string;
+  search?: string;
+}) {
+  const qs = new URLSearchParams();
+  if (params?.scope) qs.set("scope", params.scope);
+  if (params?.status) qs.set("status", params.status);
+  if (params?.priority) qs.set("priority", params.priority);
+  if (params?.assignedTo) qs.set("assignedTo", params.assignedTo);
+  if (params?.search) qs.set("search", params.search);
 
-    if (!res.ok) {
-      const text = await res.text();
-      if (text == `{"message":"No tasks assigned to you"}`) {
-        return text;
-      } else {
-        throw new Error(`Failed to fetch given tasks: ${text}`);
-      }
-    }
-
-    const data = await res.json();
-    useTaskStore.getState().setGivenTask(data);
-    console.log(data);
-    return data;
-  } catch (err) {
-    console.error("Failed to fetch assigned tasks", err);
+  const query = qs.toString();
+  const data = await apiFetch<Task[]>(`/api/tasks${query ? `?${query}` : ""}`);
+  if (!params?.scope || params.scope === "all") {
+    useTaskStore.getState().setTasks(data);
   }
-};
-
-export async function createTask(
-  token: string,
-  task: {
-    title: string;
-    description: string;
-    dueDate: Date;
-    priority: string;
-    status: string;
-    assignedToName: string;
-  }
-) {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BACKEND_SERVER}/api/tasks`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(task),
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error("Failed to create task");
-  }
-
-  return res.json();
+  return data;
 }
 
-export const fetchAssignedTasks = async (token: string) => {
-  try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_SERVER}/api/tasks/assigned-by-me`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`, // ✅ Add this line
-        },
-      }
-    );
-    console.log(res);
-    if (!res.ok) {
-      const text = await res.text();
-      if (text == `{"message":"You haven't assigned any tasks yet"}`) {
-        return text;
-      }
-      throw new Error(`Failed to fetch assigned tasks: ${text}`);
-    }
+export async function fetchGivenTasks() {
+  const data = await apiFetch<Task[]>("/api/tasks/assigned-to-me");
+  useTaskStore.getState().setGivenTask(data);
+  return data;
+}
 
-    const data = await res.json();
-    useTaskStore.getState().setAssignedTasks(data);
-    return data;
-  } catch (err) {
-    console.error("Failed to fetch assigned tasks", err);
+export async function fetchAssignedTasks() {
+  const data = await apiFetch<Task[]>("/api/tasks/assigned-by-me");
+  useTaskStore.getState().setAssignedTasks(data);
+  return data;
+}
+
+export async function fetchTaskById(taskId: string) {
+  return apiFetch<Task>(`/api/tasks/${taskId}`);
+}
+
+export async function createTask(payload: {
+  title: string;
+  description: string;
+  dueDate: string | Date;
+  priority: string;
+  status: string;
+  assignedTo?: string;
+  assignedToName?: string;
+  tags?: string[];
+  estimatedHours?: number;
+  subtasks?: string[];
+}) {
+  const task = await apiFetch<Task>("/api/tasks", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  useTaskStore.getState().upsertTask(task);
+  return task;
+}
+
+export async function updateTaskStatus(taskId: string, status: string) {
+  const task = await apiFetch<Task>(`/api/tasks/${taskId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+  useTaskStore.getState().upsertTask(task);
+  return task;
+}
+
+export async function updateTask(
+  taskId: string,
+  payload: Record<string, unknown>
+) {
+  const res = await apiFetch<{
+    message: string;
+    pendingApproval?: boolean;
+    task: Task;
+  }>(`/api/tasks/${taskId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  if (res.task) useTaskStore.getState().upsertTask(res.task);
+  return res;
+}
+
+export async function deleteTask(taskId: string) {
+  const res = await apiFetch<{
+    message: string;
+    pendingApproval?: boolean;
+    deleted?: boolean;
+    task?: Task;
+  }>(`/api/tasks/${taskId}`, {
+    method: "DELETE",
+  });
+  if (res.deleted) {
+    useTaskStore.getState().removeTask(taskId);
+  } else if (res.task) {
+    useTaskStore.getState().upsertTask(res.task);
   }
-};
+  return res;
+}
 
-export const fetchNotifications = async () => {
-  try {
-    const res = await fetch("/api/notifications/my"); // adjust route
-    const data = await res.json();
-    useTaskStore.getState().setNotifications(data);
-  } catch (err) {
-    console.error("Failed to fetch notifications", err);
+export async function approvePendingAction(taskId: string) {
+  const res = await apiFetch<{
+    message: string;
+    deleted?: boolean;
+    task?: Task;
+  }>(`/api/tasks/${taskId}/approve`, {
+    method: "POST",
+  });
+  if (res.deleted) {
+    useTaskStore.getState().removeTask(taskId);
+  } else if (res.task) {
+    useTaskStore.getState().upsertTask(res.task);
   }
-};
+  return res;
+}
 
-export const approvePendingAction = async (taskId: string, token: string) => {
-  try {
-    const res = await fetch(`/api/tasks/${taskId}/approve`, {
-      method: "POST",
-    });
-    const updatedTask = await res.json();
-    // Optionally refetch tasks or update Zustand state manually
-    fetchAssignedTasks(token);
-    return updatedTask;
-  } catch (err) {
-    console.error("Error approving action", err);
-  }
-};
+export async function rejectPendingAction(taskId: string) {
+  const res = await apiFetch<{ message: string; task?: Task }>(
+    `/api/tasks/${taskId}/reject`,
+    { method: "POST" }
+  );
+  if (res.task) useTaskStore.getState().upsertTask(res.task);
+  return res;
+}
 
-export const rejectPendingAction = async (taskId: string, token: string) => {
-  try {
-    const res = await fetch(`/api/tasks/${taskId}/reject`, {
-      method: "POST",
-    });
-    const updatedTask = await res.json();
-    fetchAssignedTasks(token);
+export async function addSubtask(taskId: string, title: string) {
+  const task = await apiFetch<Task>(`/api/tasks/${taskId}/subtasks`, {
+    method: "POST",
+    body: JSON.stringify({ title }),
+  });
+  useTaskStore.getState().upsertTask(task);
+  return task;
+}
 
-    return updatedTask;
-  } catch (err) {
-    console.error("Error rejecting action", err);
-  }
-};
-
-export const markNotificationSeen = async (notificationId: string) => {
-  try {
-    const res = await fetch(`/api/notifications/${notificationId}/seen`, {
+export async function toggleSubtask(
+  taskId: string,
+  subtaskId: string,
+  completed?: boolean
+) {
+  const task = await apiFetch<Task>(
+    `/api/tasks/${taskId}/subtasks/${subtaskId}`,
+    {
       method: "PATCH",
-    });
+      body: JSON.stringify({ completed }),
+    }
+  );
+  useTaskStore.getState().upsertTask(task);
+  return task;
+}
 
-    fetchNotifications();
-    return res;
+export async function addTaskComment(taskId: string, text: string) {
+  const task = await apiFetch<Task>(`/api/tasks/${taskId}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+  useTaskStore.getState().upsertTask(task);
+  return task;
+}
 
-    // Optionally update notification state
-  } catch (err) {
-    console.error("Error marking notification seen", err);
-  }
-};
+export async function fetchNotifications() {
+  const data = await apiFetch<NotificationItem[]>("/api/notifications");
+  useTaskStore.getState().setNotifications(data);
+  return data;
+}
+
+export async function markNotificationSeen(notificationId: string) {
+  return apiFetch<NotificationItem>(
+    `/api/notifications/${notificationId}/seen`,
+    { method: "PATCH" }
+  );
+}
+
+export async function markAllNotificationsSeen() {
+  return apiFetch<{ message: string }>("/api/notifications/seen-all", {
+    method: "PATCH",
+  });
+}

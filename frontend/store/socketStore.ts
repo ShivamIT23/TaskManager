@@ -1,5 +1,8 @@
 import { create } from "zustand";
 import { io, Socket } from "socket.io-client";
+import { API_BASE } from "@taskShivManager/lib/api";
+import { NotificationItem, Task, useTaskStore } from "./taskStore";
+import { useAuthStore } from "./authStore";
 
 export interface SocketStore {
   socket: Socket | null;
@@ -11,31 +14,33 @@ export const useSocketStore = create<SocketStore>((set, get) => ({
   socket: null,
 
   connect: (token: string) => {
-    const existingSocket = get().socket;
+    const existing = get().socket;
+    if (existing && existing.connected) return;
+    if (existing) existing.disconnect();
 
-    // Only create a new socket if there's no existing socket or the existing one is disconnected
-    if (existingSocket && existingSocket.connected) {
-      return; // Don't reconnect if already connected
-    }
-
-    // Create a new socket only when needed
-    const socket = io(process.env.NEXT_PUBLIC_BACKEND_SERVER!, {
+    const socket = io(API_BASE, {
       auth: { token },
+      transports: ["websocket", "polling"],
     });
 
-    socket.on("connect", () => {
-      console.log("🟢 Socket connected");
+    socket.on("notification", (data: NotificationItem) => {
+      useTaskStore.getState().prependNotification(data);
+      const current = useAuthStore.getState().unreadCount;
+      useAuthStore.getState().setUnreadCount(current + 1);
     });
 
-    socket.on("disconnect", () => {
-      console.log("🔌 Socket disconnected");
+    socket.on("task:created", (task: Task) => {
+      useTaskStore.getState().upsertTask(task);
     });
 
-    socket.on("notification", (data) => {
-      console.log("📨 Notification received:", data);
+    socket.on("task:updated", (task: Task) => {
+      useTaskStore.getState().upsertTask(task);
     });
 
-    // Update the state only when the socket is actually created
+    socket.on("task:deleted", ({ _id }: { _id: string }) => {
+      useTaskStore.getState().removeTask(_id);
+    });
+
     set({ socket });
   },
 

@@ -1,43 +1,58 @@
-// sockets/index.js
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
+const { hasPermission } = require("../utils/permissions");
 
 const userSockets = new Map();
+
+function getAllowedOrigins() {
+  if (process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL.split(",").map((s) => s.trim());
+  }
+  return ["http://localhost:3000"];
+}
 
 function setupSocket(server, app) {
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL,
-      methods: ["GET", "POST"]
-    }
+      origin: getAllowedOrigins(),
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+      credentials: true,
+    },
   });
 
-  // Middleware for JWT token authentication
   io.use((socket, next) => {
-    const token = socket.handshake.auth.token;
+    const token = socket.handshake.auth?.token;
     if (!token) return next(new Error("No token provided"));
 
     try {
       const payload = jwt.verify(token, process.env.JWT_SECRET);
       socket.userId = payload.userId;
+      socket.organizationId = payload.organizationId;
+      socket.role = payload.role;
       next();
-    } catch (err) {
+    } catch {
       return next(new Error("Invalid token"));
     }
   });
 
   io.on("connection", (socket) => {
     const userId = socket.userId;
+    const orgId = socket.organizationId;
+
     userSockets.set(userId, socket.id);
-    console.log(`🟢 User connected: ${userId}`);
+    socket.join(`user:${userId}`);
+    if (orgId && hasPermission(socket.role, "task:read-all")) {
+      // Only roles permitted to read all org tasks join the org broadcast room
+      socket.join(`org:${orgId}:readers`);
+    }
 
     socket.on("disconnect", () => {
-      userSockets.delete(userId);
-      console.log(`❌ User disconnected: ${userId}`);
+      if (userSockets.get(userId) === socket.id) {
+        userSockets.delete(userId);
+      }
     });
   });
 
-  // Make available to your app
   app.set("io", io);
   app.set("userSockets", userSockets);
 }

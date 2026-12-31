@@ -1,17 +1,25 @@
-// models/Notification.js
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const notificationSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    message: String,
-    type: String, // 'update-request', 'delete-request', etc.
-    taskId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task' },
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      index: true,
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    message: { type: String, required: true },
+    type: { type: String, default: "info" },
+    taskId: { type: mongoose.Schema.Types.ObjectId, ref: "Task" },
+    taskKey: { type: String, default: "" },
     seen: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
-const Notification = mongoose.model('Notification', notificationSchema);
-
-module.exports = Notification;
+module.exports = mongoose.model("Notification", notificationSchema);

@@ -1,122 +1,109 @@
-# TaskManager
+# TaskFlow — Enterprise Task Management & Organization RBAC
 
-TaskManager is a web-based application designed to help you manage tasks efficiently with features like real-time notifications, task updates, and approvals. It provides an intuitive interface to track and manage tasks, making it ideal for teams and individuals to organize their workflow.
+TaskFlow is a multi-tenant B2B task management platform with isolated organization workspaces, 5-tier Role-Based Access Control (RBAC), real-time Socket.IO updates, configurable approval workflows, subtasks, comments, executive analytics, immutable audit logs, and SEO-optimized marketing pages.
 
-## Features
+## Key Features
 
-- **Task Creation & Management**: Easily create and manage tasks with details like title, description, priority, and deadlines.
-- **Task Update/Delete**: Edit or remove tasks whenever necessary, with full update history.
-- **Notifications**: Get notified via email and WebSocket for task updates or approvals.
-- **Real-Time Updates**: Stay updated with real-time task status changes and approvals through WebSocket connections.
-- **User Authentication**: Secure login and user management.
-- **Task Assignment**: Assign tasks to different users and track progress.
-- **Task Approval Workflow**: Set up task approvals to ensure tasks meet requirements before being finalized.
+- **Multi-Tenant Organizations**: Create isolated company workspaces (`owner` role) with unique slugs, rotatable 12-char invite codes, and role-locked email invitation links.
+- **5-Tier RBAC Governance**: Server-enforced permissions across `owner`, `admin`, `manager`, `member`, and `viewer` roles with hierarchy safeguards and member deactivation.
+- **Full Task Workflow**: Human-readable task keys (e.g., `ACM-101`), priority levels (`urgent`, `high`, `medium`, `low`), statuses (`todo`, `in-progress`, `review`, `blocked`, `completed`), inline status switching, Grid & Kanban Board views, tags, estimated/actual hours, subtasks checklists, and live comment threads.
+- **Approval Workflows**: Organization-level toggles for requiring manager/admin sign-off on task updates or deletions, with one-click Approve/Reject actions.
+- **Real-Time Notifications & Sync**: Authenticated, role-scoped Socket.IO rooms (`org:<id>:readers` and `user:<id>`) keep authorized dashboards synced live without leaking restricted tasks.
+- **Executive Analytics & Audit Logs**: MongoDB `$facet`-aggregated completion rate, overdue tasks, status/priority distribution, member workload, 7-day velocity chart, and immutable activity audit trail.
+- **Security Hardening**: Escaped regex search (ReDoS protection), HTML-escaped email templates, sliding-window rate limiting on auth/invite routes, expiring 7-day JWTs, salted bcrypt hashing, strict CORS, and fail-fast production env checks.
+- **SEO & Interlinking**: Server-rendered marketing pages (`/`, `/features`, `/pricing`, `/security`), dynamic `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, Open Graph & Twitter metadata, JSON-LD (`SoftwareApplication`, `WebSite`, `Organization`, `FAQPage`), and cross-project portfolio interlinking configured in `frontend/lib/siteConfig.ts`.
+
+## RBAC Permission Matrix
+
+| Capability | Owner | Admin | Manager | Member | Viewer |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| View all org tasks | Yes | Yes | Yes | Own only | Yes |
+| Create & assign tasks to team | Yes | Yes | Yes | Self only | — |
+| Update status on tasks | Yes | Yes | Yes | Own only | — |
+| Approve / reject pending actions | Yes | Yes | Yes | — | — |
+| Invite org members | Yes | Yes | Member/Viewer | — | — |
+| Manage member roles & status | Yes | Below Admin | — | — | — |
+| View audit logs & org settings | Yes | Yes | — | — | — |
 
 ## Tech Stack
 
-- **Frontend**: React.js, Zustand (for state management), CSS/SCSS, WebSockets
-- **Backend**: Node.js, Express.js, Socket.IO
-- **Database**: MongoDB (or any other database of choice)
-- **Authentication**: JWT (JSON Web Token) for secure user authentication
-- **Notifications**: Email (Nodemailer) & WebSocket (Socket.IO)
+- **Frontend**: Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, Zustand, Radix UI / shadcn-style components, Lucide Icons, Socket.IO Client
+- **Backend**: Node.js, Express 5, MongoDB (Mongoose 8), Socket.IO 4, JWT, bcryptjs, Nodemailer
+- **Testing**: Built-in Node.js test runner (`node --test`)
 
-## Installation
+## Project Structure
 
-To run the TaskManager project locally, follow these steps:
+```text
+TaskManager/
+├── Backend/
+│   ├── middlewares/       # JWT auth (populated org) & RBAC permission checks
+│   ├── models/            # Organization, User, Invitation, Task, Notification, ActivityLog
+│   ├── routes/            # auth.js, org.js, task.js, notifications.js
+│   ├── sockets/           # Authenticated, role-scoped Socket.IO rooms
+│   ├── tests/             # Unit tests for security helpers, RBAC & rate limiting
+│   ├── utils/             # permissions, security, rateLimit, sendEmail, logActivity
+│   └── server.js
+└── frontend/
+    ├── app/               # /, /features, /pricing, /security, /login, /signup,
+    │                      # /dashboard, /assignedTask, /createTask, /editTask/[id],
+    │                      # /team, /analytics, /settings, robots.ts, sitemap.ts, manifest.ts
+    ├── components/        # Home (NavBar, Footer) & DashBoard (NavBar, TaskCard) & ui/
+    ├── lib/               # api.ts, fetchTasks.ts, siteConfig.ts
+    └── store/             # authStore.ts, taskStore.ts, userList.ts, socketStore.ts
+```
 
-### Prerequisites
-Make sure you have Node.js installed on your machine.
+## Quick Start
 
-1. **Clone the repository**
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ShivamIT23/TaskManager.git
 cd TaskManager
 ```
 
-2. **Install dependencies**
+### 2. Configure Environment Variables
 
-For the backend:
+Copy the example env files and fill in your values:
 
+- `Backend/.env.example` → `Backend/.env`:
+  - `PORT` (default `5000`)
+  - `MONGO_URI` (MongoDB connection string)
+  - `JWT_SECRET` (strong random secret — required in production)
+  - `FRONTEND_URL` (comma-separated allowed origins, e.g. `http://localhost:3000` — required in production)
+  - `EMAIL_USER` / `EMAIL_PASS` (optional SMTP credentials; emails safely no-op if omitted)
+- `frontend/.env.example` → `frontend/.env`:
+  - `NEXT_PUBLIC_BACKEND_SERVER` (e.g. `http://localhost:5000`)
+  - `NEXT_PUBLIC_SITE_URL` (your deployed public URL for canonical tags, `robots.txt`, and `sitemap.xml`)
+
+### 3. Install Dependencies & Run
+
+**Backend:**
 ```bash
-cd backend
+cd Backend
 npm install
+npm test      # run unit tests
+npm run dev   # starts API on http://localhost:5000
 ```
 
-For the frontend:
-
+**Frontend:**
 ```bash
 cd frontend
 npm install
+npm run build
+npm run dev   # starts app on http://localhost:3000
 ```
 
-### Environment Variables
+## API Overview
 
-You will need to configure the following environment variables:
+- **Auth**: `POST /api/auth/register-org`, `POST /api/auth/register-invite`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/auth/users`
+- **Organization**: `GET /api/org`, `PATCH /api/org`, `POST /api/org/rotate-invite-code`, `GET /api/org/members`, `PATCH /api/org/members/:id/role`, `PATCH /api/org/members/:id/status`, `GET/POST /api/org/invitations`, `DELETE /api/org/invitations/:id`, `GET /api/org/analytics`, `GET /api/org/audit-logs`
+- **Tasks**: `GET /api/tasks`, `POST /api/tasks`, `GET /api/tasks/:id`, `PUT /api/tasks/:id`, `PATCH /api/tasks/:id/status`, `DELETE /api/tasks/:id`, `POST /api/tasks/:id/approve`, `POST /api/tasks/:id/reject`, `POST/PATCH/DELETE /api/tasks/:id/subtasks`, `POST /api/tasks/:id/comments`
+- **Notifications**: `GET /api/notifications`, `PATCH /api/notifications/:id/seen`, `PATCH /api/notifications/seen-all`
 
-#### Backend Environment Variables
-- `PORT`: The port for the backend server. Default is `5000`.
-- `MONGO_URI`: MongoDB connection string.
-- `JWT_SECRET`: Secret key for JWT authentication.
-- `EMAIL_USER`: The email address used for sending notifications.
-- `EMAIL_PASS`: The email password (or app-specific password if using services like Gmail).
-- `FRONTEND_URL`: The URL for the frontend application.
+## Cross-Project Interlinking
 
-#### Frontend Environment Variables
-- `NEXT_PUBLIC_BACKEND_SERVER`: The backend server URL, which should be `http://localhost:5000` for local development.
-
-### Running the Project
-
-1. **Start the backend server**
-
-```bash
-cd backend
-npm start
-```
-
-2. **Start the frontend development server**
-
-```bash
-cd frontend
-npm start
-```
-
-The app should now be running at `http://localhost:3000`.
-
-## Usage
-
-Once the application is running, you can:
-
-- Register a new user or log in.
-- Create new tasks, assign them, and set deadlines.
-- Update or delete tasks as needed.
-- Receive real-time task updates and notifications.
-
-## Contribution
-
-Feel free to fork this repository and create pull requests with improvements, bug fixes, or new features.
-
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature-xyz`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature-xyz`)
-5. Create a new Pull Request
+Edit `PORTFOLIO_PROJECTS` inside `frontend/lib/siteConfig.ts` to add live links to your other portfolio projects. They automatically render in the SEO footer across all marketing pages.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Thanks to the community for contributing ideas and improvements!
-- Special thanks to the developers of [Socket.IO](https://socket.io/) and [React](https://reactjs.org/).
-
-
-
-# 📄 Disclaimer
-This project was developed as a take-home assignment for a software developer position.
-It is intended solely for evaluation purposes by the hiring team.
-
-No permission is granted to use this codebase, in part or in full, for commercial or production purposes without the explicit consent of the author.
-
-If you would like to build upon or reuse this project beyond evaluation, please contact me directly.
+Licensed under the MIT License — see [LICENSE](LICENSE).

@@ -1,24 +1,42 @@
 const nodemailer = require("nodemailer");
 
-const transporter = nodemailer.createTransport({
-  service: "gmail", // Or use custom SMTP
-  secure: true,
-    port: 465,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+let transporter = null;
 
-const sendEmail = async (to, from, subject, text) => {
-  const mailOptions = {
-    from: `"Task Manager" <${from}>`,
-    to,
-    subject,
-    text,
-  };
+function getTransporter() {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    return null;
+  }
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      service: "gmail",
+      secure: true,
+      port: 465,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+  }
+  return transporter;
+}
 
-  await transporter.sendMail(mailOptions);
+const sendEmail = async (to, subject, html, fromName = "TaskFlow") => {
+  const mailer = getTransporter();
+  if (!mailer || !to) {
+    return false;
+  }
+  try {
+    await mailer.sendMail({
+      from: `"${fromName}" <${process.env.EMAIL_USER}>`,
+      to,
+      subject,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.warn("Email send skipped/failed:", err.message);
+    return false;
+  }
 };
 
 module.exports = sendEmail;
