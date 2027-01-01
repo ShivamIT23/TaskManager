@@ -48,7 +48,7 @@ const OrganizationSchema = new mongoose.Schema(
     },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_organizations" }
 );
 
 OrganizationSchema.statics.generateInviteCode = generateInviteCode;

@@ -45,11 +45,29 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// Connect to MongoDB
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.error("MongoDB connection error:", err));
+// Connect to MongoDB (supports either MONGO_URI or MONGO_HOST/MONGO_USER/MONGO_PASSWORD)
+function resolveMongoUri() {
+  if (process.env.MONGO_URI) return process.env.MONGO_URI;
+  const { MONGO_HOST, MONGO_USER, MONGO_PASSWORD } = process.env;
+  if (MONGO_HOST && MONGO_USER && MONGO_PASSWORD) {
+    const dbName = process.env.MONGO_DB_NAME || "blog";
+    const user = encodeURIComponent(MONGO_USER);
+    const pass = encodeURIComponent(MONGO_PASSWORD);
+    return `mongodb+srv://${user}:${pass}@${MONGO_HOST}/${dbName}?tls=true&authMechanism=SCRAM-SHA-256&retrywrites=false&maxIdleTimeMS=120000`;
+  }
+  return "";
+}
+
+const mongoUri = resolveMongoUri();
+if (!mongoUri) {
+  console.error("FATAL: MONGO_URI (or MONGO_HOST/MONGO_USER/MONGO_PASSWORD) is not configured");
+} else {
+  const dbName = process.env.MONGO_DB_NAME || "blog";
+  mongoose
+    .connect(mongoUri, { dbName })
+    .then(() => console.log(`MongoDB connected (db: ${dbName})`))
+    .catch((err) => console.error("MongoDB connection error:", err));
+}
 
 // API routes
 app.use("/api/auth", authRoutes);

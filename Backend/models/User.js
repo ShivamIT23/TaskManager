@@ -59,7 +59,7 @@ const UserSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date, default: null },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_users" }
 );
 
 // Unique username within each organization

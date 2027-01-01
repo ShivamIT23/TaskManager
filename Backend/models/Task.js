@@ -74,7 +74,7 @@ const TaskSchema = new mongoose.Schema(
       createdAt: { type: Date, default: null },
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_tasks" }
 );
 
 TaskSchema.index({ organizationId: 1, status: 1, priority: 1 });

@@ -21,7 +21,7 @@ const ActivityLogSchema = new mongoose.Schema(
     entityLabel: { type: String, default: "" },
     details: { type: String, default: "" },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_activitylogs" }
 );
 
 ActivityLogSchema.index({ organizationId: 1, createdAt: -1 });

@@ -36,7 +36,7 @@ const InvitationSchema = new mongoose.Schema(
       default: () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_invitations" }
 );
 
 module.exports = mongoose.model("Invitation", InvitationSchema);

@@ -19,7 +19,7 @@ const notificationSchema = new mongoose.Schema(
     taskKey: { type: String, default: "" },
     seen: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true, collection: "tm_notifications" }
 );
 
 module.exports = mongoose.model("Notification", notificationSchema);
