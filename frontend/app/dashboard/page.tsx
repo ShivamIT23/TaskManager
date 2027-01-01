@@ -171,6 +171,17 @@ export default function DashboardPage() {
     t.createdBy === user?._id ||
     t.assignedTo === user?._id;
 
+  if (!initialized || loading || !user) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
+        <Loader2 className="h-7 w-7 animate-spin text-[#1447E6]" />
+        <p className="mt-3 text-sm font-medium text-slate-600">
+          {initialized && !user ? "Redirecting to sign in..." : "Checking your workspace session..."}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Navbar onFilterChange={setPriorityFilter} />
