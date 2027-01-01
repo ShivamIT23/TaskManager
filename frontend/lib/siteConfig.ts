@@ -7,13 +7,13 @@ export interface PortfolioProject {
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://taskflow.app";
+  "https://tasksignoff.opnixlabs.com";
 
 export const SITE_CONFIG = {
-  name: "TaskFlow",
+  name: "TaskSignOff",
   tagline: "Enterprise Task Management & Organization RBAC Workspace",
   description:
-    "TaskFlow is a multi-tenant B2B task management platform with organization workspaces, role-based access control (RBAC), real-time status updates, approval workflows, subtasks, audit logs, and team analytics.",
+    "TaskSignOff is a multi-tenant B2B task management platform with organization workspaces, role-based access control (RBAC), real-time status updates, approval workflows, subtasks, audit logs, and team analytics.",
   url: SITE_URL,
   author: "Shivam",
   authorGithub: "https://github.com/ShivamIT23",
@@ -30,7 +30,7 @@ export const SITE_CONFIG = {
     "role-based access control",
     "audit logs task manager",
     "B2B SaaS task manager",
-    "TaskFlow",
+    "TaskSignOff",
   ],
 };
 
@@ -64,7 +64,7 @@ export const INTERNAL_LINKS = {
  */
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    name: "TaskFlow (This Project)",
+    name: "TaskSignOff (This Project)",
     description: "Multi-tenant org task manager with RBAC, approvals & real-time updates.",
     url: SITE_URL,
     category: "B2B SaaS",
@@ -77,7 +77,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     name: "TaskManager Repository",
-    description: "Inspect the TaskFlow frontend, Express API, Socket.IO server, and docs.",
+    description: "Inspect the TaskSignOff frontend, Express API, Socket.IO server, and docs.",
     url: "https://github.com/ShivamIT23/TaskManager",
     category: "Source Code",
   },

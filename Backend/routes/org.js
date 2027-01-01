@@ -340,11 +340,16 @@ router.post("/invitations", checkPermission("org:invite"), async (req, res) => {
       invitedByName: req.user.fullName,
     });
 
-    const inviteUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/signup?inviteToken=${token}&email=${encodeURIComponent(normalizedEmail)}`;
+    const primaryFrontendUrl = (
+      process.env.FRONTEND_URL?.split(",")[0] || "http://localhost:3000"
+    )
+      .trim()
+      .replace(/\/+$/, "");
+    const inviteUrl = `${primaryFrontendUrl}/signup?inviteToken=${token}&email=${encodeURIComponent(normalizedEmail)}`;
 
     await sendEmail(
       normalizedEmail,
-      `You're invited to join ${req.org.name} on TaskFlow`,
+      `You're invited to join ${req.org.name} on TaskSignOff`,
       `<p><b>${escapeHtml(req.user.fullName)}</b> invited you to join <b>${escapeHtml(req.org.name)}</b> as a <b>${escapeHtml(role)}</b>.</p><p><a href="${escapeHtml(inviteUrl)}">Accept Invitation</a></p>`,
       req.org.name
     );

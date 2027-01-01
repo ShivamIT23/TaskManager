@@ -22,10 +22,13 @@ const authRoutes = require("./routes/auth");
 const orgRoutes = require("./routes/org");
 const taskRoutes = require("./routes/task");
 const notificationRoutes = require("./routes/notifications");
+const adminRoutes = require("./routes/admin");
 const setupSocket = require("./sockets");
 
 const allowedOrigins = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.split(",").map((s) => s.trim())
+  ? process.env.FRONTEND_URL.split(",")
+      .map((s) => s.trim().replace(/\/+$/, ""))
+      .filter(Boolean)
   : ["http://localhost:3000"];
 
 const corsOptions = {
@@ -53,6 +56,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/org", orgRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin", adminRoutes);
 
 // 404 fallback for unknown API routes
 app.use((req, res) => {
@@ -69,4 +73,4 @@ const server = http.createServer(app);
 setupSocket(server, app);
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`TaskFlow API running on port ${PORT}`));
+server.listen(PORT, () => console.log(`TaskSignOff API running on port ${PORT}`));

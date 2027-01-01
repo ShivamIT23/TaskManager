@@ -10,7 +10,7 @@ export default function Navbar() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
             <ListTodo className="h-4 w-4" />
           </span>
-          <span className="text-lg tracking-tight">TaskFlow</span>
+          <span className="text-lg tracking-tight">TaskSignOff</span>
         </Link>
 
         <nav

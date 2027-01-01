@@ -20,7 +20,7 @@ function getTransporter() {
   return transporter;
 }
 
-const sendEmail = async (to, subject, html, fromName = "TaskFlow") => {
+const sendEmail = async (to, subject, html, fromName = "TaskSignOff") => {
   const mailer = getTransporter();
   if (!mailer || !to) {
     return false;

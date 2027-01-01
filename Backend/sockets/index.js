@@ -6,7 +6,9 @@ const userSockets = new Map();
 
 function getAllowedOrigins() {
   if (process.env.FRONTEND_URL) {
-    return process.env.FRONTEND_URL.split(",").map((s) => s.trim());
+    return process.env.FRONTEND_URL.split(",")
+      .map((s) => s.trim().replace(/\/+$/, ""))
+      .filter(Boolean);
   }
   return ["http://localhost:3000"];
 }

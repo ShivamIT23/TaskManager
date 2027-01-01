@@ -24,15 +24,15 @@ const faqJsonLd = {
       name: "How does organization signup and multi-tenancy work?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "When you create an organization in TaskFlow, you receive an isolated workspace and become its Owner. Every task, team member, comment, notification, and audit log is strictly scoped to your organization.",
+        text: "When you create an organization in TaskSignOff, you receive an isolated workspace and become its Owner. Every task, team member, comment, notification, and audit log is strictly scoped to your organization.",
       },
     },
     {
       "@type": "Question",
-      name: "Which RBAC roles does TaskFlow support?",
+      name: "Which RBAC roles does TaskSignOff support?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "TaskFlow supports five hierarchical roles: Owner, Admin, Manager, Member, and Viewer. Each role enforces server-side permissions for task assignment, status updates, approvals, invitations, and audit logs.",
+        text: "TaskSignOff supports five hierarchical roles: Owner, Admin, Manager, Member, and Viewer. Each role enforces server-side permissions for task assignment, status updates, approvals, invitations, and audit logs.",
       },
     },
     {
@@ -113,7 +113,7 @@ export default function HomePage() {
               </h1>
 
               <p className="mt-6 text-lg leading-relaxed text-slate-600">
-                TaskFlow gives organizations isolated workspaces, 5-tier RBAC,
+                TaskSignOff gives organizations isolated workspaces, 5-tier RBAC,
                 one-click status updates, approval workflows, subtasks, live
                 comments, and compliance-ready audit logs — built so teams never
                 drop a deadline.

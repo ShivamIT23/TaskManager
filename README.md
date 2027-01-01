@@ -1,6 +1,6 @@
-# TaskFlow — Enterprise Task Management & Organization RBAC
+# TaskSignOff — Enterprise Task Management & Organization RBAC
 
-TaskFlow is a multi-tenant B2B task management platform with isolated organization workspaces, 5-tier Role-Based Access Control (RBAC), real-time Socket.IO updates, configurable approval workflows, subtasks, comments, executive analytics, immutable audit logs, and SEO-optimized marketing pages.
+TaskSignOff is a multi-tenant B2B task management platform with isolated organization workspaces, 5-tier Role-Based Access Control (RBAC), real-time Socket.IO updates, configurable approval workflows, subtasks, comments, executive analytics, immutable audit logs, and SEO-optimized marketing pages.
 
 ## Key Features
 

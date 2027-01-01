@@ -17,7 +17,7 @@ import { Button } from "@taskShivManager/components/ui/button";
 export const metadata: Metadata = {
   title: "Features — Multi-Tenant RBAC, Kanban, Approvals & Audit Logs",
   description:
-    "Explore TaskFlow's enterprise task management features: isolated organization workspaces, 5-tier RBAC, approval workflows, real-time Kanban, subtasks, comments, analytics, and audit logs.",
+    "Explore TaskSignOff's enterprise task management features: isolated organization workspaces, 5-tier RBAC, approval workflows, real-time Kanban, subtasks, comments, analytics, and audit logs.",
   alternates: { canonical: "/features" },
 };
 
@@ -84,7 +84,7 @@ export default function FeaturesPage() {
               Built for teams that outgrew simple todo apps
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
-              Every capability inside TaskFlow is designed for multi-user
+              Every capability inside TaskSignOff is designed for multi-user
               organizations needing accountability, speed, and security.
             </p>
           </div>

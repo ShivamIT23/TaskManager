@@ -22,6 +22,16 @@ const OrganizationSchema = new mongoose.Schema(
       enum: ["starter", "growth", "enterprise"],
       default: "enterprise",
     },
+    billingCycle: {
+      type: String,
+      enum: ["monthly", "annual"],
+      default: "monthly",
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ["active", "trialing", "past_due", "canceled"],
+      default: "active",
+    },
     maxMembers: { type: Number, default: 250 },
     inviteCode: {
       type: String,

@@ -134,7 +134,7 @@ function SignupFormContent() {
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
           <ListTodo className="h-5 w-5" />
         </span>
-        <span className="text-xl tracking-tight">TaskFlow</span>
+        <span className="text-xl tracking-tight">TaskSignOff</span>
       </Link>
 
       <Card className="w-full max-w-lg border-slate-200 bg-white shadow-sm">

@@ -8,7 +8,7 @@ import { Button } from "@taskShivManager/components/ui/button";
 export const metadata: Metadata = {
   title: "Security & RBAC — Enterprise Isolation & Audit Trails",
   description:
-    "Learn how TaskFlow protects your organization with strict multi-tenant data isolation, server-enforced 5-tier RBAC, bcrypt password hashing, expiring JWTs, and audit logs.",
+    "Learn how TaskSignOff protects your organization with strict multi-tenant data isolation, server-enforced 5-tier RBAC, bcrypt password hashing, expiring JWTs, and audit logs.",
   alternates: { canonical: "/security" },
 };
 

@@ -8,7 +8,7 @@ import { Button } from "@taskShivManager/components/ui/button";
 export const metadata: Metadata = {
   title: "Pricing — Transparent Plans for Teams & Organizations",
   description:
-    "Compare TaskFlow pricing: Starter ($0/mo), Growth ($19/mo), and Business ($50/mo) with multi-tenant workspaces, RBAC, approval workflows, analytics, and audit logs.",
+    "Compare TaskSignOff pricing: Starter ($0/mo), Growth ($19/mo), and Business ($50/mo) with multi-tenant workspaces, RBAC, approval workflows, analytics, and audit logs.",
   alternates: { canonical: "/pricing" },
 };
 

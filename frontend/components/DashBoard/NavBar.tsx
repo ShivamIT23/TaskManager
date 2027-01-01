@@ -156,7 +156,7 @@ export default function Navbar({ onFilterChange }: NavbarProps) {
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2">
                     <ListTodo className="h-5 w-5" />
-                    {organization?.name || "TaskFlow"}
+                    {organization?.name || "TaskSignOff"}
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="mt-6 flex flex-col gap-1">
@@ -206,7 +206,7 @@ export default function Navbar({ onFilterChange }: NavbarProps) {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
               <ListTodo className="h-4 w-4" />
             </span>
-            <span className="hidden sm:inline tracking-tight">TaskFlow</span>
+            <span className="hidden sm:inline tracking-tight">TaskSignOff</span>
           </Link>
 
           {organization && (
