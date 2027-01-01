@@ -111,12 +111,15 @@ export default function Footer() {
             </a>
             .
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/features" className="hover:text-slate-900">
-              Features
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/privacy" className="hover:text-slate-900">
+              Privacy
             </Link>
-            <Link href="/pricing" className="hover:text-slate-900">
-              Pricing
+            <Link href="/terms" className="hover:text-slate-900">
+              Terms
+            </Link>
+            <Link href="/refund-policy" className="hover:text-slate-900">
+              Refund Policy
             </Link>
             <Link href="/security" className="hover:text-slate-900">
               Security

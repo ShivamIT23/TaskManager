@@ -1,0 +1,27 @@
+# TaskSignoff
+
+> Multi-tenant B2B task management platform with isolated organization workspaces, 5-tier server-enforced RBAC, configurable approval workflows, real-time Socket.IO updates, and immutable audit logs.
+
+TaskSignoff helps small teams and growing companies assign tasks, require manager or admin sign-off before changes or deletions take effect, and keep a verifiable audit trail without enterprise bloat.
+
+Website: https://tasksignoff.opnixlabs.com
+Source: https://github.com/ShivamIT23/TaskManager
+Contact: support@opnixlabs.com
+
+## Key Pages
+
+- [Home](https://tasksignoff.opnixlabs.com/): Overview, workflow preview, 3-step guide, roles matrix, pricing, and FAQs.
+- [Features](https://tasksignoff.opnixlabs.com/features): Multi-tenant workspaces, Kanban & list views, subtasks, comments, approval queues, analytics, and audit logs.
+- [Pricing](https://tasksignoff.opnixlabs.com/pricing): Flat monthly pricing per organization — Starter ($0/mo, up to 5 members), Growth ($19/mo, up to 25 members), Business ($50/mo, up to 250 members).
+- [Security & RBAC](https://tasksignoff.opnixlabs.com/security): Tenant isolation, 5-tier RBAC hierarchy, bcrypt password hashing, expiring JWTs, rate limiting, and audit trails.
+
+## Policies
+
+- [Privacy Policy](https://tasksignoff.opnixlabs.com/privacy)
+- [Terms of Service](https://tasksignoff.opnixlabs.com/terms)
+- [Refund Policy](https://tasksignoff.opnixlabs.com/refund-policy)
+
+## Optional
+
+- [Full Reference for LLMs](https://tasksignoff.opnixlabs.com/llms-full.txt)
+- [Sitemap](https://tasksignoff.opnixlabs.com/sitemap.xml)

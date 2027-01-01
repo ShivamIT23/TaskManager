@@ -1,0 +1,50 @@
+# TaskSignoff — Full Reference
+
+## Overview
+TaskSignoff (https://tasksignoff.opnixlabs.com) is a multi-tenant B2B task management platform built by Shivam (OpnixLabs). Every organization receives an isolated workspace where tasks, members, invitations, comments, notifications, and audit logs are strictly scoped to that organization.
+
+## Pricing (Flat Per Organization)
+- **Starter — $0/month**: 1 workspace, up to 5 active members, Kanban & list views, subtasks, and comment threads.
+- **Growth — $19/month**: Up to 25 active members, email & invite-code onboarding, 5-tier RBAC, real-time Socket.IO notifications, and deletion approval workflows.
+- **Business — $50/month**: Up to 250 active members, configurable update & delete approval policies, member deactivation, executive analytics, workload tracking, 7-day velocity trends, and immutable compliance audit logs.
+
+## 5-Tier RBAC Permission Matrix
+Roles are enforced server-side across every API endpoint and Socket.IO room:
+- **Owner**: Full control over organization settings, billing, all members, roles, tasks, approvals, analytics, and audit logs.
+- **Admin**: Manages members and roles strictly below Admin, org settings, all tasks, approvals, analytics, and audit logs.
+- **Manager**: Creates and assigns tasks (not to Admins/Owners), views all org tasks, updates statuses, approves/rejects requests, invites Members/Viewers, views analytics.
+- **Member**: Sees and updates own tasks, creates self-assigned tasks (when enabled), requests edits/deletes, comments.
+- **Viewer**: Read-only access to organization tasks plus commenting.
+
+## Core Task Capabilities
+- Human-readable task keys (e.g., `TSO-101`)
+- Statuses: `todo`, `in-progress`, `review`, `blocked`, `completed`
+- Priorities: `urgent`, `high`, `medium`, `low`
+- Subtask checklists, comment threads, tags, due dates, estimated & actual hours
+- Configurable approval queues for task edits and deletions (`pendingAction` with Approve/Reject)
+- Live sync via authenticated, role-scoped Socket.IO rooms (`user:<id>` and `org:<id>:readers`)
+
+## Security Architecture
+- Strict multi-tenant isolation on every MongoDB query
+- Salted bcrypt password hashing
+- Expiring JWT authentication (7-day tokens)
+- Sliding-window rate limiting on auth and invite endpoints
+- ReDoS-safe escaped regex search & HTML-escaped email templates
+- Strict CORS origin allowlist & fail-fast production environment validation
+- Immutable activity audit logs for organization, member, invitation, and task events
+
+## Technical Stack
+- Frontend: Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, Zustand, Framer Motion, SimpleBar
+- Backend: Node.js, Express 5, MongoDB / Azure Cosmos DB for MongoDB, Socket.IO 4, Nodemailer
+
+## Links
+- Home: https://tasksignoff.opnixlabs.com/
+- Features: https://tasksignoff.opnixlabs.com/features
+- Pricing: https://tasksignoff.opnixlabs.com/pricing
+- Security: https://tasksignoff.opnixlabs.com/security
+- Privacy Policy: https://tasksignoff.opnixlabs.com/privacy
+- Terms of Service: https://tasksignoff.opnixlabs.com/terms
+- Refund Policy: https://tasksignoff.opnixlabs.com/refund-policy
+- Sitemap: https://tasksignoff.opnixlabs.com/sitemap.xml
+- GitHub Repository: https://github.com/ShivamIT23/TaskManager
+- Support: support@opnixlabs.com

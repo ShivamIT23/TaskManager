@@ -1,0 +1,5 @@
+Contact: mailto:support@opnixlabs.com
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://tasksignoff.opnixlabs.com/.well-known/security.txt
+Policy: https://tasksignoff.opnixlabs.com/security
