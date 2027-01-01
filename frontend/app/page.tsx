@@ -1,8 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Minus, X } from "lucide-react";
 import Navbar from "@taskShivManager/components/Home/NavBar";
 import Footer from "@taskShivManager/components/Home/Footer";
+import FaqAccordion from "@taskShivManager/components/Home/FaqAccordion";
 import { Button } from "@taskShivManager/components/ui/button";
+
+const ROLE_MATRIX = [
+  { capability: "View all organization tasks", owner: true, admin: true, manager: true, member: "Own", viewer: true },
+  { capability: "Create & assign tasks to team", owner: true, admin: true, manager: true, member: "Self", viewer: false },
+  { capability: "Approve or reject pending changes", owner: true, admin: true, manager: true, member: false, viewer: false },
+  { capability: "Invite members", owner: true, admin: true, manager: "Limited", member: false, viewer: false },
+  { capability: "Manage roles & deactivate users", owner: true, admin: "Below Admin", manager: false, member: false, viewer: false },
+  { capability: "Audit logs & org settings", owner: true, admin: true, manager: false, member: false, viewer: false },
+];
 
 const FAQS = [
   {
@@ -16,6 +26,10 @@ const FAQS = [
   {
     q: "Can we require approval before tasks change or get deleted?",
     a: "Yes. Turn on approval rules in Settings and edits or delete requests wait for a manager or admin to approve.",
+  },
+  {
+    q: "How do teammates join my workspace?",
+    a: "Share your rotatable 12-character invite code for Member access, or send a role-locked email invitation link straight from Team & Roles.",
   },
 ];
 
@@ -245,6 +259,110 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Section 4: Roles & Permissions Matrix */}
+        <section className="border-t border-slate-100 px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl font-bold tracking-tight text-[#0F172B] sm:text-4xl">
+                Roles enforced on the server
+              </h2>
+              <p className="mt-2 text-slate-600">
+                Give everyone the access they need — and nothing they do not.
+              </p>
+            </div>
+
+            <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3.5">Capability</th>
+                      <th className="px-4 py-3.5 text-center">Owner</th>
+                      <th className="px-4 py-3.5 text-center">Admin</th>
+                      <th className="px-4 py-3.5 text-center">Manager</th>
+                      <th className="px-4 py-3.5 text-center">Member</th>
+                      <th className="px-4 py-3.5 text-center">Viewer</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {ROLE_MATRIX.map((row) => (
+                      <tr key={row.capability} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5 font-medium text-[#0F172B]">
+                          {row.capability}
+                        </td>
+                        {[row.owner, row.admin, row.manager, row.member, row.viewer].map(
+                          (val, i) => (
+                            <td key={i} className="px-4 py-3.5 text-center">
+                              {val === true ? (
+                                <Check className="mx-auto h-4 w-4 text-[#1447E6]" />
+                              ) : val === false ? (
+                                <Minus className="mx-auto h-4 w-4 text-slate-300" />
+                              ) : (
+                                <span className="text-xs font-medium text-slate-600">
+                                  {val}
+                                </span>
+                              )}
+                            </td>
+                          )
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5: Without vs. With TaskSignoff */}
+        <section className="border-t border-slate-100 bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-3xl font-bold tracking-tight text-[#0F172B] sm:text-4xl">
+              Stop guessing who changed what
+            </h2>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-white p-7">
+                <p className="text-sm font-semibold text-slate-500">
+                  Without TaskSignoff
+                </p>
+                <ul className="mt-5 space-y-3.5 text-sm text-slate-600">
+                  {[
+                    "Anyone can edit or delete tasks with zero notice",
+                    "Status updates buried in chat threads",
+                    "No record of who approved a change",
+                    "Shared credentials across teams or contractors",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <X className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-[#1447E6]/30 bg-white p-7">
+                <p className="text-sm font-semibold text-[#1447E6]">
+                  With TaskSignoff
+                </p>
+                <ul className="mt-5 space-y-3.5 text-sm text-[#0F172B]">
+                  {[
+                    "Updates and deletes route through an approval queue",
+                    "Real-time status changes across board and list views",
+                    "Every approval, role change, and task edit is logged",
+                    "Isolated workspace per company with 5-tier RBAC",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1447E6]" />
+                      <span className="font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Upfront Pricing */}
         <section id="pricing" className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
@@ -336,20 +454,14 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div>
               <h2 className="text-2xl font-bold tracking-tight text-[#0F172B]">
                 Common questions
               </h2>
-              {FAQS.map((item) => (
-                <div key={item.q} className="border-b border-slate-200 pb-5 last:border-0">
-                  <h3 className="text-base font-semibold text-[#0F172B]">
-                    {item.q}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    {item.a}
-                  </p>
-                </div>
-              ))}
+              <p className="mt-1.5 mb-5 text-sm text-slate-600">
+                Quick answers about workspaces, roles, and approvals.
+              </p>
+              <FaqAccordion items={FAQS} />
             </div>
           </div>
         </section>
