@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Navbar from "@taskShivManager/components/Home/NavBar";
 import Footer from "@taskShivManager/components/Home/Footer";
+import SplitText from "@taskShivManager/components/SplitText";
 import { Button } from "@taskShivManager/components/ui/button";
 
 const faqJsonLd = {
@@ -107,10 +108,15 @@ export default function HomePage() {
                 Multi-Tenant RBAC &amp; Audit-Ready Task Management
               </Link>
 
-              <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                Run every team and task inside one{" "}
-                <span className="text-blue-700">governed workspace</span>.
-              </h1>
+              <SplitText
+                as="h1"
+                text="Run every team and task inside one governed workspace."
+                highlightText="governed workspace"
+                highlightClassName="text-blue-700"
+                delay={30}
+                duration={0.8}
+                className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[60px] leading-[1.12]"
+              />
 
               <p className="mt-6 text-lg leading-relaxed text-slate-600">
                 TaskSignOff gives organizations isolated workspaces, 5-tier RBAC,
@@ -248,9 +254,14 @@ export default function HomePage() {
         <section className="py-20">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Everything a growing organization expects for $50/mo
-              </h2>
+              <SplitText
+                as="h2"
+                text="Everything a growing organization expects for $50/mo"
+                animateOnMount={false}
+                delay={20}
+                duration={0.65}
+                className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+              />
               <p className="mt-3 text-slate-600">
                 Built with real enterprise governance, not just a simple todo list.{" "}
                 <Link href="/features" className="font-medium text-blue-700 hover:underline">

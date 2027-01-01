@@ -1,17 +1,20 @@
 import { SocketProvider } from "./SocketProvider";
+import SimpleBarShell from "@taskShivManager/components/SimpleBarShell";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import { SITE_CONFIG, SITE_URL } from "@taskShivManager/lib/siteConfig";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const viewport: Viewport = {
@@ -132,7 +135,7 @@ export default function RootLayout({
     <html lang="en">
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-slate-900 min-h-screen`}
+        className={`${dmSans.variable} ${jetbrainsMono.variable} font-sans antialiased bg-white text-slate-900 min-h-screen overflow-hidden`}
       >
         <script
           type="application/ld+json"
@@ -141,7 +144,7 @@ export default function RootLayout({
           }}
         />
         <SocketProvider />
-        {children}
+        <SimpleBarShell>{children}</SimpleBarShell>
       </body>
     </html>
   );
