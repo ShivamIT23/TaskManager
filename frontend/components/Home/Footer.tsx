@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ListTodo } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   INTERNAL_LINKS,
   PORTFOLIO_PROJECTS,
@@ -14,11 +14,14 @@ export default function Footer() {
       <div className="container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-                <ListTodo className="h-4 w-4" />
-              </span>
-              <span className="text-lg tracking-tight">{SITE_CONFIG.name}</span>
+            <Link href="/" className="inline-flex items-center" aria-label={`${SITE_CONFIG.name} home`}>
+              <img
+                src="/tasksignoff-logo-light.svg"
+                alt={SITE_CONFIG.name}
+                width={156}
+                height={32}
+                className="h-8 w-auto"
+              />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-slate-600">
               Multi-tenant organization task management with granular RBAC,

@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172b" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -50,6 +50,17 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  icons: {
+    icon: [
+      { url: "/tasksignoff-favicon.ico", sizes: "any" },
+      { url: "/tasksignoff-favicon.svg", type: "image/svg+xml" },
+      { url: "/tasksignoff-icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/tasksignoff-icon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -57,11 +68,20 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,
+    images: [
+      {
+        url: "/tasksignoff-brand-preview.png",
+        width: 1600,
+        height: 1000,
+        alt: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     description: SITE_CONFIG.description,
+    images: ["/tasksignoff-brand-preview.png"],
   },
 };
 
@@ -90,16 +110,14 @@ const organizationJsonLd = {
       "@type": "WebSite",
       name: SITE_CONFIG.name,
       url: SITE_URL,
-      potentialAction: {
-        "@type": "SearchAction",
-        target: `${SITE_URL}/features?q={search_term_string}`,
-        "query-input": "required name=search_term_string",
-      },
+      publisher: { "@id": `${SITE_URL}/#organization` },
     },
     {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
       name: SITE_CONFIG.name,
       url: SITE_URL,
+      logo: `${SITE_URL}/tasksignoff-icon-512.png`,
       sameAs: [SITE_CONFIG.authorGithub, SITE_CONFIG.repoUrl],
     },
   ],

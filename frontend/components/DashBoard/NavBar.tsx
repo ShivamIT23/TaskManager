@@ -155,8 +155,14 @@ export default function Navbar({ onFilterChange }: NavbarProps) {
               <SheetContent side="left" className="w-72 bg-white">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2">
-                    <ListTodo className="h-5 w-5" />
-                    {organization?.name || "TaskSignOff"}
+                    <img
+                      src="/tasksignoff-favicon.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="h-6 w-6 rounded-md"
+                    />
+                    {organization?.name || "TaskSignoff"}
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="mt-6 flex flex-col gap-1">
@@ -202,11 +208,21 @@ export default function Navbar({ onFilterChange }: NavbarProps) {
             </Sheet>
           </div>
 
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <ListTodo className="h-4 w-4" />
-            </span>
-            <span className="hidden sm:inline tracking-tight">TaskSignOff</span>
+          <Link href="/dashboard" className="flex items-center gap-2" aria-label="TaskSignoff dashboard">
+            <img
+              src="/tasksignoff-favicon.svg"
+              alt="TaskSignoff"
+              width={32}
+              height={32}
+              className="h-8 w-8 sm:hidden"
+            />
+            <img
+              src="/tasksignoff-logo-light.svg"
+              alt="TaskSignoff"
+              width={144}
+              height={30}
+              className="hidden h-7 w-auto sm:block"
+            />
           </Link>
 
           {organization && (

@@ -4,7 +4,7 @@ import type React from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ListTodo, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@taskShivManager/components/ui/button";
 import { Input } from "@taskShivManager/components/ui/input";
 import { Label } from "@taskShivManager/components/ui/label";
@@ -71,11 +71,14 @@ export default function LoginPage() {
         </Button>
       </Link>
 
-      <Link href="/" className="mb-6 flex items-center gap-2 font-bold text-slate-900">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-          <ListTodo className="h-5 w-5" />
-        </span>
-        <span className="text-xl tracking-tight">TaskSignOff</span>
+      <Link href="/" className="mb-6 inline-flex items-center" aria-label="TaskSignoff home">
+        <img
+          src="/tasksignoff-logo-light.svg"
+          alt="TaskSignoff"
+          width={180}
+          height={36}
+          className="h-9 w-auto"
+        />
       </Link>
 
       <Card className="w-full max-w-md border-slate-200 bg-white shadow-sm">
